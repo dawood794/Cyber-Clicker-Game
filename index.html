@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Clicker Arcade</title>
+    <style>
+        body {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background: radial-gradient(circle at center, #0f172a, #020617);
+            color: #38bdf8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .arcade-cabinet {
+            background: #1e1b4b;
+            border: 3px solid #c084fc;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 0 30px rgba(192, 132, 252, 0.3), inset 0 0 15px rgba(0,0,0,0.6);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        h1 { font-size: 28px; text-transform: uppercase; letter-spacing: 2px; color: #a78bfa; margin-top: 0; text-shadow: 0 0 8px rgba(167, 139, 250, 0.6); }
+        
+        /* Rank Indicator Badge */
+        .rank-badge {
+            background: rgba(167, 139, 250, 0.1);
+            border: 1px solid rgba(167, 139, 250, 0.3);
+            color: #e9d5ff;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 6px 12px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .score-board {
+            background: #020617;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            margin-bottom: 25px;
+        }
+        .counter { font-size: 36px; font-weight: bold; color: #22c55e; margin: 5px 0; text-shadow: 0 0 10px rgba(34, 197, 94, 0.4); }
+        .high-score { font-size: 14px; color: #94a3b8; }
+
+        /* The Main Action Pad */
+        .click-pad {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #a855f7, #6366f1);
+            border: 4px solid #f472b6;
+            margin: 0 auto 25px auto;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            text-transform: uppercase;
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.4);
+            user-select: none;
+            transition: transform 0.05s, box-shadow 0.1s;
+        }
+        .click-pad:active { transform: scale(0.95); box-shadow: 0 5px 10px rgba(99, 102, 241, 0.4); }
+        .click-pad span { font-size: 11px; font-weight: normal; margin-top: 4px; color: #fbcfe8; }
+
+        .upgrade-section { text-align: left; background: rgba(15, 23, 42, 0.6); padding: 15px; border-radius: 8px; border: 1px solid #4338ca; }
+        .upgrade-title { font-size: 13px; font-weight: bold; text-transform: uppercase; margin-bottom: 12px; color: #f472b6; text-align: center; border-bottom: 1px solid rgba(67, 56, 202, 0.5); padding-bottom: 6px; }
+        
+        .shop-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .shop-row:last-child { margin-bottom: 0; }
+        .shop-info { font-size: 12px; color: #e2e8f0; max-width: 220px; }
+        
+        button {
+            background: #047857;
+            color: #fff;
+            border: 1px solid #10b981;
+            padding: 8px 12px;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        button:hover { background: #059669; box-shadow: 0 0 8px rgba(16, 185, 129, 0.5); }
+        button:disabled { background: #334155; border-color: #475569; color: #64748b; cursor: not-allowed; box-shadow: none; }
+
+        .reset-btn { background: transparent; border: 1px dashed #ef4444; color: #f87171; width: 100%; padding: 8px; margin-top: 20px; font-size: 11px; }
+        .reset-btn:hover { background: rgba(239, 68, 68, 0.1); }
+    </style>
+</head>
+<body>
+
+    <div class="arcade-cabinet">
+        <h1>Byte Miner</h1>
+        
+        <div class="rank-badge" id="rankDisplay">Rank: Script Kiddie 🧑‍💻</div>
+        
+        <div class="score-board">
+            <div class="high-score">🏆 Record High: <span id="highScoreText">0</span> Bytes</div>
+            <div class="counter" id="byteCounter">0</div>
+            <div style="font-size: 12px; color: #64748b;">Current Bytes</div>
+        </div>
+
+        <div class="click-pad" id="corePad">
+            Mine Data
+            <span id="clickPowerSub">+1/Click</span>
+        </div>
+
+        <div class="upgrade-section">
+            <div class="upgrade-title">Hardware Customizations</div>
+            
+            <div class="shop-row">
+                <div class="shop-info">
+                    <strong>Overclock CPU</strong> <span id="clickUpgradeCount">(Lv.0)</span><br>
+                    <span style="font-size: 11px; color: #94a3b8;">Increases manual hit power</span>
+                </div>
+                <button id="buyClickBtn">Cost: 25 B</button>
+            </div>
+
+            <div class="shop-row">
+                <div class="shop-info">
+                    <strong>Auto-Miner Network</strong> <span id="autoCount">(0 Owned)</span><br>
+                    <span style="font-size: 11px; color: #94a3b8;">Generates +1 Byte/sec</span>
+                </div>
+                <button id="buyAutoBtn">Cost: 50 B</button>
+            </div>
+        </div>
+
+        <button id="resetBtn" class="reset-btn">Wipe Memory Card (Reset)</button>
+    </div>
+
+    <script>
+        let currentBytes = 0;
+        let autoUpgradesCount = 0;
+
+        function syncWithServer() {
+            fetch('/api/game/state')
+                .then(res => res.json())
+                .then(data => updateUI(data))
+                .catch(err => console.error("Sync error:", err));
+        }
+
+        function calculateRank(highestScore) {
+            if (highestScore >= 5000) return "Rank: Cyber Grandmaster 👑";
+            if (highestScore >= 500)  return "Rank: Code Warrior ⚔️";
+            return "Rank: Script Kiddie 🧑‍💻";
+        }
+
+        function updateUI(state) {
+            currentBytes = state.totalBytes;
+            autoUpgradesCount = state.autoUpgrades;
+            
+            // Render text
+            document.getElementById('byteCounter').innerText = state.totalBytes;
+            document.getElementById('highScoreText').innerText = state.highestScore;
+            document.getElementById('autoCount').innerText = `(${state.autoUpgrades} Owned)`;
+            document.getElementById('clickUpgradeCount').innerText = `(Lv.${state.clickUpgrades || 0})`;
+            document.getElementById('clickPowerSub').innerText = `+${state.clickPower}/Click`;
+            
+            // Calculate Rank Title Based on Lifetime High Record
+            document.getElementById('rankDisplay').innerText = calculateRank(state.highestScore);
+
+            // Handle Shop Pricing Calculation Matrix
+            const nextClickCost = Math.floor(25 * Math.pow(1.6, state.clickUpgrades || 0));
+            const nextAutoCost = Math.floor(50 * Math.pow(1.5, state.autoUpgrades));
+            
+            const clickBtn = document.getElementById('buyClickBtn');
+            const autoBtn = document.getElementById('buyAutoBtn');
+            
+            clickBtn.innerText = `Cost: ${nextClickCost} B`;
+            autoBtn.innerText = `Cost: ${nextAutoCost} B`;
+            
+            // Gray out checks
+            clickBtn.disabled = (state.totalBytes < nextClickCost);
+            autoBtn.disabled = (state.totalBytes < nextAutoCost);
+        }
+
+        // Tap Core Pad
+        document.getElementById('corePad').addEventListener('click', () => {
+            fetch('/api/game/click', { method: 'POST' })
+                .then(res => res.json())
+                .then(data => { if (data.success) updateUI(data.state); });
+        });
+
+        // Purchase Click Power Upgrades
+        document.getElementById('buyClickBtn').addEventListener('click', () => {
+            fetch('/api/game/upgrade/click', { method: 'POST' })
+                .then(res => res.json())
+                .then(data => { if (data.success) updateUI(data.state); });
+        });
+
+        // Purchase Auto Miner Upgrades
+        document.getElementById('buyAutoBtn').addEventListener('click', () => {
+            fetch('/api/game/upgrade/auto', { method: 'POST' })
+                .then(res => res.json())
+                .then(data => { if (data.success) updateUI(data.state); });
+        });
+
+        // Wipe Save State
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            if(confirm("Wipe high scores and format cabinet memory?")) {
+                fetch('/api/game/reset', { method: 'POST' })
+                    .then(res => res.json())
+                    .then(data => updateUI(data.state));
+            }
+        });
+
+    // Fast Tick Local Engine (Auto generation rendering)
+setInterval(() => {
+    if (autoUpgradesCount > 0) {
+        currentBytes += autoUpgradesCount;
+        document.getElementById('byteCounter').innerText = currentBytes;
+        
+        // Use the active global variables directly for seamless pricing updates
+        const clickLv = parseInt(document.getElementById('clickUpgradeCount').innerText.replace(/\D/g, "")) || 0;
+        
+        const nextClickCost = Math.floor(25 * Math.pow(1.6, clickLv));
+        const nextAutoCost = Math.floor(50 * Math.pow(1.5, autoUpgradesCount));
+        
+        document.getElementById('buyClickBtn').disabled = (currentBytes < nextClickCost);
+        document.getElementById('buyAutoBtn').disabled = (currentBytes < nextAutoCost);
+    }
+}, 1000);
+
+        // Server cloud syncing interval
+        setInterval(() => { if (autoUpgradesCount > 0) syncWithServer(); }, 4000);
+
+        // Run system boot sequence
+        syncWithServer();
+    </script>
+</body>
+</html>
